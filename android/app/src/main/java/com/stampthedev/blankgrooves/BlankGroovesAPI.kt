@@ -133,7 +133,7 @@ interface BlankGroovesApi {
 }
 
 object ApiClient {
-    private const val BASE_URL = "http://127.0.0.1:8000/"
+    private const val BASE_URL = "https://blank-grooves.cloud.run"
 
     val service: BlankGroovesApi = Retrofit.Builder()
         .baseUrl(BASE_URL)
