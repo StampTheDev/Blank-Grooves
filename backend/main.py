@@ -417,8 +417,8 @@ def add_song(record_id: UUID, track_id: str = Body(), song_title: str = Body(), 
         )
 
 # Removes a song from a record's playlist
-@app.delete("/records/{record_id}/songs/{playlist_position}", status_code=204)
-def delete_song(record_id: UUID, playlist_position: int):
+@app.delete("/records/{record_id}/songs/{track_id}", status_code=204)
+def delete_song(record_id: UUID, track_id: str):
     with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
         with conn.cursor() as cursor:
 
@@ -442,16 +442,21 @@ def delete_song(record_id: UUID, playlist_position: int):
             cursor.execute(
                 """
                 DELETE FROM public."RecordSongs"
-                WHERE record_id = %s AND playlist_position = %s
+                WHERE record_id = %s AND track_id = %s
+                RETURNING playlist_position;
                 """,
-                (record_id, playlist_position)
+                (record_id, track_id)
             )
 
-            if cursor.rowcount == 0:
+            deleted_song = cursor.fetchone()
+
+            if deleted_song is None:
                 raise HTTPException(
                     status_code=404,
                     detail="Song not found."
                 )
+
+            playlist_position = deleted_song["playlist_position"]
 
             cursor.execute(
                 """
@@ -478,8 +483,8 @@ def delete_song(record_id: UUID, playlist_position: int):
                     (position - 1, record_id, position)
                 )
 
-@app.patch("/records/{record_id}/songs/{playlist_position}/move/{direction}")
-def move_song(record_id: UUID, playlist_position: int, direction: str):
+@app.patch("/records/{record_id}/songs/{track_id}/move/{direction}")
+def move_song(record_id: UUID, track_id: str, direction: str):
 
     if direction not in ("up", "down"):
         raise HTTPException(
@@ -508,18 +513,22 @@ def move_song(record_id: UUID, playlist_position: int, direction: str):
 
             cursor.execute(
                 """
-                SELECT 1
+                SELECT playlist_position
                 FROM public."RecordSongs"
-                WHERE record_id = %s AND playlist_position = %s;
+                WHERE record_id = %s AND track_id = %s;
                 """,
-                (record_id, playlist_position)
+                (record_id, track_id)
             )
 
-            if cursor.fetchone() is None:
+            song = cursor.fetchone()
+
+            if song is None:
                 raise HTTPException(
                     status_code=404,
                     detail="Song not found."
                 )
+
+            playlist_position = song["playlist_position"]
 
             if direction == "up":
                 cursor.execute(

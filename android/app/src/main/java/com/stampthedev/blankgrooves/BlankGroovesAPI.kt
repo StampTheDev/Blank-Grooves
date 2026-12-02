@@ -101,16 +101,16 @@ interface BlankGroovesApi {
         @Body request: CreateSongRequest
     )
 
-    @DELETE("records/{record_id}/songs/{playlist_position}")
+    @DELETE("records/{record_id}/songs/{track_id}")
     suspend fun removeSong(
         @Path("record_id") recordId: String,
-        @Path("playlist_position") position: Int
+        @Path("track_id") trackId: String
     )
 
-    @PATCH("records/{record_id}/songs/{playlist_position}/move/{direction}")
+    @PATCH("records/{record_id}/songs/{track_id}/move/{direction}")
     suspend fun moveSong(
         @Path("record_id") recordId: String,
-        @Path("playlist_position") position: Int,
+        @Path("track_id") trackId: String,
         @Path("direction") direction: String
     )
 

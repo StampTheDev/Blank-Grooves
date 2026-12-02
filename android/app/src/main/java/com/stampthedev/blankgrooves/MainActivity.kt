@@ -1253,7 +1253,7 @@ fun RecordDetailView(
                                     try {
                                         ApiClient.service.moveSong(
                                             recordId,
-                                            song.playlist_position,
+                                            song.track_id,
                                             "up"
                                         )
 
@@ -1279,7 +1279,7 @@ fun RecordDetailView(
                                     try {
                                         ApiClient.service.moveSong(
                                             recordId,
-                                            song.playlist_position,
+                                            song.track_id,
                                             "down"
                                         )
 
@@ -1305,7 +1305,7 @@ fun RecordDetailView(
                                     try {
                                         ApiClient.service.removeSong(
                                             recordId,
-                                            song.playlist_position
+                                            song.track_id
                                         )
 
                                         val updated = ApiClient.service.getRecordSongs(recordId)
