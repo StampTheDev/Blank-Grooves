@@ -12,3 +12,5 @@
 > 
 > The test database has been loaded with a great many test records.
 > Do **NOT** delete all of the records; you will likely not be able to register new records on your own
+
+- Or run the backend routes explicitly here: https://blank-grooves.cloud.run/docs
